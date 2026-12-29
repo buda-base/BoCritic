@@ -1,6 +1,6 @@
 # Reference
 
-The package exports `check_witnesses`, `WitnessCheck`, `WitnessMatch`, `Collation`, `propose_edition`, `Policy`, `Weights`, `classify_collation`, `classify_readings`, `Difference`, `WordLists`, `SCRIPTS`, `CriticalEdition`, `Models`, `Scorer`, `SPELL_CHECKER`, `SpellCheckerUnavailable`, `CLASSES` (every difference class with its group, least substantive first) and `TAXONOMY_VERSION`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
+The package exports `check_witnesses`, `WitnessCheck`, `WitnessMatch`, `Collation`, `propose_edition`, `suggest_base`, `BaseChoice`, `BaseCandidate`, `Policy`, `Weights`, `classify_collation`, `classify_readings`, `Difference`, `WordLists`, `SCRIPTS`, `CriticalEdition`, `Models`, `Scorer`, `SPELL_CHECKER`, `SpellCheckerUnavailable`, `CLASSES` (every difference class with its group, least substantive first) and `TAXONOMY_VERSION`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
 
 ## `check_witnesses(texts, sigla) -> WitnessCheck`
 
@@ -41,6 +41,16 @@ The collated edition: `texts`, `sigla`, `locations` and `scripts`, base witness 
 | `collation` | `Collation` | The collated edition. |
 | `models` | `Models \| None` | The language models to weigh with. Without them, weighing runs on support and syllable validity. |
 | `policy` | `Policy` | How much each weigher counts, and when a proposal is tagged for review. |
+
+## `suggest_base(edition, check=None) -> BaseChoice`
+
+Which witness to start an edition from: the one `propose_edition`'s result changes least. One run is enough, whatever its base witness: at each location, every witness without the chosen reading would need a correction. With `check` (from `check_witnesses`, same sigla), a fragment, a collection or a different text comes last.
+
+| Field | Meaning |
+| --- | --- |
+| `suggested` | The siglum of the best start. |
+| `candidates` | One `BaseCandidate` per witness, best first: its `siglum`; `corrections`, the locations where the edition surely has another reading; `unsure`, those where it has one but the note is for review; and `match`, from the check. |
+| `to_dict()` | The result as plain data. |
 
 ## `Policy` and `Weights`
 

@@ -1,5 +1,6 @@
 """BoCritic: a proposed critical edition of a Tibetan text from a Pydurma collation."""
 
+from .base_choice import BaseCandidate, BaseChoice, suggest_base
 from .byt5_scorer import SPELL_CHECKER, SpellCheckerUnavailable
 from .classification import classify_collation, classify_readings
 from .classify import SCRIPTS, Difference
@@ -20,6 +21,9 @@ __all__ = [
     "WitnessCheck",
     "WitnessMatch",
     "propose_edition",
+    "suggest_base",
+    "BaseChoice",
+    "BaseCandidate",
     "classify_collation",
     "classify_readings",
     "Difference",
