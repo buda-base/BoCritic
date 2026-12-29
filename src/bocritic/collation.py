@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from .classify import DEFAULT_SCRIPT, SCRIPTS
 from .locations import find_locations, validate_alignment
-from .reader import Cell, Span, VariantLocation, read_locations, validate
+from .reader import Cell, Span, VariantLocation, read_locations, validate, validate_locations
 from .timing import stage
 
 
@@ -17,7 +17,8 @@ class Collation:
 
     Made from an alignment (``from_alignment``), whose differing rows BoCritic cuts into one location
     per change, or from Pydurma's post-processed matrix (``from_matrix``), which has already merged
-    them. The first gives finer locations and is the one to prefer.
+    them. The first gives finer locations and is the one to prefer. A caller whose editors join, split
+    or regroup locations gives them as they are now (``from_locations``).
 
     ``scripts`` is each witness's script, ``uchen`` or ``ume``: letters that look alike differ between
     them. Without it, every witness is read as Uchen.
@@ -63,3 +64,18 @@ class Collation:
         with stage("reading"):
             validate(matrix, texts, sigla)
             return cls(tuple(texts), tuple(sigla), tuple(read_locations(matrix, texts)), tuple(scripts))
+
+    @classmethod
+    def from_locations(
+        cls,
+        locations: Sequence[VariantLocation],
+        texts: Sequence[str],
+        sigla: Sequence[str],
+        scripts: Sequence[str] = (),
+    ) -> Collation:
+        """Take the variant locations as the caller has them, in text order. A reading's text and
+        witnesses are the caller's: it can count a witness for a reading it only differs from in ways
+        that don't matter to its editor."""
+        with stage("reading"):
+            validate_locations(locations, texts, sigla)
+            return cls(tuple(texts), tuple(sigla), tuple(locations), tuple(scripts))

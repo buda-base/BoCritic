@@ -31,6 +31,7 @@ def test_kenlm_wins_over_the_majority_between_homophones_and_the_proposal_is_fla
     assert chosen(found) == "བརྟན་"
     assert found.weighing.combination == "support^0.5 × mean(kenlm)"
     assert found.tag is ResolutionTag.WEIGHED_SUPPORT_DISPUTED and found.review
+    assert found.weighing.homophones
 
 
 def test_other_readings_are_weighed_as_before():
@@ -38,6 +39,7 @@ def test_other_readings_are_weighed_as_before():
 
     assert chosen(found) == "ཁ་"
     assert found.weighing.combination == "support × mean(validity, kenlm)"
+    assert not found.weighing.homophones
 
 
 def test_the_majority_decides_between_homophones_when_kenlm_does_not():

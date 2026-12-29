@@ -111,7 +111,8 @@ def _weigh(
 ) -> Weighed:
     readings = location.readings
     weights = policy.weights
-    if homophones and policy.homophones is not None and _all_scored("kenlm", relative, weighers):
+    homophones = homophones and policy.homophones is not None and _all_scored("kenlm", relative, weighers)
+    if homophones and policy.homophones is not None:
         weights = policy.homophones
     weights_by = [weights.of(w.name) for w in weighers]
     judged = [_mean([scores_of[i].score for scores_of in relative], weights_by) for i in range(len(readings))]
@@ -145,6 +146,7 @@ def _weigh(
         confidence=confidence,
         combination=_combination([w.name for w in weighers], weights, power),
         weighers=(SUPPORT, *(w.name for w in weighers)),
+        homophones=homophones,
     )
     return Weighed(chosen, tag, weighing, tuple(scores))
 

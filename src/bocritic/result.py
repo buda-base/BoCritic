@@ -98,11 +98,13 @@ class ReadingScore:
 
 @dataclass(frozen=True)
 class Weighing:
-    """How a weighed location was scored: the confidence, combination and weighers."""
+    """How a weighed location was scored: the confidence, combination and weighers. ``homophones``:
+    its readings all sound the same, and the policy's weights for that were used (ADR 0013)."""
 
     confidence: float
     combination: str
     weighers: tuple[str, ...]
+    homophones: bool = False
 
 
 @dataclass(frozen=True)

@@ -30,6 +30,7 @@ The collated edition: `texts`, `sigla`, `locations` and `scripts`, base witness 
 
 - **`Collation.from_alignment(rows, texts, sigla, scripts=())`** reads an alignment: one row per aligned position, one `(start, end)` span or `None` per witness, base witness in column 0. BoCritic cuts it into one variant location per change. Each witness's spans must cover its whole text in order.
 - **`Collation.from_matrix(matrix, texts, sigla, scripts=())`** reads Pydurma's post-processed token matrix: `(start, end, position_increment, normalized_string)` or `None` per witness and row. Pydurma has already merged consecutive differing rows, so the locations are coarser.
+- **`Collation.from_locations(locations, texts, sigla, scripts=())`** takes the variant locations as the caller has them, in text order: for a host whose editors join and split locations, or count some differences for nothing. Each is a `bocritic.reader.VariantLocation(rows, readings, spans)`: the readings (`Reading(text, witnesses)`, the base witness's first, every witness in exactly one) and each witness's span in its text.
 
 `texts` are the witnesses' original texts, which readings are cut from. `scripts` is each witness's script, `uchen` or `ume` (`SCRIPTS`), which says what letters look alike; without it, every witness is read as Uchen. Both raise `ValueError` when the rows, texts, sigla and scripts don't match.
 
@@ -116,7 +117,7 @@ class Scorer(Protocol):
 | `start`, `end` | Where the proposed reading sits in `CriticalEdition.text` (equal for an omission). |
 | `readings` | Every reading, as `NoteReading`s, the base witness's first. |
 | `tag` | The `ResolutionTag`. |
-| `weighing` | For a weighed location: its `confidence` (0–100), the `combination` used and the `weighers`. |
+| `weighing` | For a weighed location: its `confidence` (0–100), the `combination` used, the `weighers`, and `homophones`: whether the weights for homophones were used. |
 | `rules_used` | For a rule resolution: `RuleUse(rule, reference, source, target)`, where `reference` is the BoOrtho entry (`boortho/lexicons/archaic.tsv:6`) or particle rule it went by. |
 | `rules_tried` | For a weighed location: `RuleTried(rule, reason, references)` for each rule that applied but could not choose, and why. |
 | `review` | Whether a reviewer should look at this location first. |

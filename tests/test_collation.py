@@ -3,6 +3,7 @@
 import pytest
 
 from bocritic import Collation, propose_edition
+from bocritic.reader import Reading, VariantLocation
 
 from .demos import DEMOS, load_demo
 
@@ -111,3 +112,38 @@ def test_an_edition_is_proposed_from_an_alignment():
 def test_an_alignment_that_loses_text_is_refused(rows, message):
     with pytest.raises(ValueError, match=message):
         Collation.from_alignment(rows, ["ཀ་ཁ་", "ཀ་ཁ་"], ["A", "B"])
+
+
+def test_the_callers_own_locations_give_the_same_edition():
+    collation = Collation.from_alignment(*alignment(("ཀ་", "ཀ་", "ཀ་"), ("ཁ་", "ག་", "ག་"), ("ང་", "ང་", "ང་")), SIGLA)
+    given = Collation.from_locations(collation.locations, collation.texts, collation.sigla)
+    assert given == collation
+    assert propose_edition(given) == propose_edition(collation)
+
+
+def test_the_caller_can_count_a_witness_for_the_base():
+    texts = ["ཀ་ཁ་ང་", "ཀ་ཁ།ང་", "ཀ་ག་ང་"]
+    location = VariantLocation((1,), (Reading("ཁ་", (0, 1)), Reading("ག་", (2,))), ((2, 4),) * 3)
+    [note] = propose_edition(Collation.from_locations([location], texts, ["A", "B", "C"])).notes
+    assert [r.sigla for r in note.readings] == [("A", "B"), ("C",)]
+
+
+@pytest.mark.parametrize(
+    "witnesses, spans, message",
+    [
+        (((0, 1), (1,)), ((2, 4), (2, 4)), "each witness must have exactly one reading"),
+        (((0,), (1,)), ((2, 4),), "1 spans for 2 witnesses"),
+        (((0,), (1,)), ((2, 4), (2, 9)), "witness B: \\(2, 9\\) is outside its text"),
+        (((1,), (0,)), ((2, 4), (2, 4)), "the base witness's reading must come first"),
+    ],
+)
+def test_locations_that_do_not_match_the_texts_are_refused(witnesses, spans, message):
+    location = VariantLocation((1,), tuple(Reading(str(i), ws) for i, ws in enumerate(witnesses)), spans)
+    with pytest.raises(ValueError, match=message):
+        Collation.from_locations([location], ["ཀ་ཁ་", "ཀ་ག་"], ["A", "B"])
+
+
+def test_locations_out_of_order_are_refused():
+    location = VariantLocation((1,), (Reading("ཁ་", (0,)), Reading("ག་", (1,))), ((2, 4), (2, 4)))
+    with pytest.raises(ValueError, match="before the end of the previous one"):
+        Collation.from_locations([location, location], ["ཀ་ཁ་", "ཀ་ག་"], ["A", "B"])

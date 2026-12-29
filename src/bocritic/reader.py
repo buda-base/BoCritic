@@ -59,6 +59,30 @@ def validate(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequ
                 )
 
 
+def validate_locations(locations: Sequence[VariantLocation], texts: Sequence[str], sigla: Sequence[str]) -> None:
+    """Fail at once, with a clear message, when the locations don't match the texts, or each other."""
+    if len(texts) != len(sigla):
+        raise ValueError(f"{len(texts)} texts for {len(sigla)} sigla")
+    everyone = list(range(len(sigla)))
+    cursor = 0
+    for index, location in enumerate(locations):
+        if len(location.spans) != len(sigla):
+            raise ValueError(f"location {index} has {len(location.spans)} spans for {len(sigla)} witnesses")
+        for siglum, text, (start, end) in zip(sigla, texts, location.spans):
+            if not 0 <= start <= end <= len(text):
+                raise ValueError(
+                    f"location {index}, witness {siglum}: {(start, end)} is outside its text ({len(text)} characters)"
+                )
+        if sorted(w for r in location.readings for w in r.witnesses) != everyone:
+            raise ValueError(f"location {index}: each witness must have exactly one reading")
+        if 0 not in location.readings[0].witnesses:
+            raise ValueError(f"location {index}: the base witness's reading must come first")
+        start, end = location.base_span
+        if start < cursor:
+            raise ValueError(f"location {index} starts at {start} in the base text, before the end of the previous one")
+        cursor = end
+
+
 def read_locations(matrix: Sequence[Sequence[Cell]], texts: Sequence[str]) -> list[VariantLocation]:
     locations = []
     ends = [0] * len(texts)
