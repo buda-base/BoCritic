@@ -94,7 +94,7 @@ def test_a_location_where_every_reading_is_archaic_is_weighed_and_says_no_witnes
         RuleTried(
             "archaic",
             "no witness has the modern form",
-            ("boortho/lexicons/archaic.tsv:139", "boortho/lexicons/archaic.tsv:149"),
+            ("boortho/lexicons/archaic.tsv:135", "boortho/lexicons/archaic.tsv:145"),
         ),
     )
     assert note.rules_used == ()
@@ -111,7 +111,7 @@ def test_an_ambiguous_boortho_entry_does_not_resolve():
     assert note.tag.weighed
     assert classes(note) == [("ཁ་", ()), ("ཀ་", ("archaic",))]
     assert note.rules_tried == (
-        RuleTried("archaic", "BoOrtho's entry is ambiguous", ("boortho/lexicons/archaic.tsv:136",)),
+        RuleTried("archaic", "BoOrtho's entry is ambiguous", ("boortho/lexicons/archaic.tsv:132",)),
     )
 
 
@@ -185,7 +185,7 @@ def test_rule_notes_read_back_from_json_and_render_with_the_entry_and_the_suppor
         "[2] སྨྱིག་] B C; སྨིག་ A (weighed/clear_winner, 67%)\n"
         "    སྨྱིག་ support 67 × validity 100 = 67; སྨིག་ support 33 × validity 100 = 33\n"
         "    archaic tried: no witness has the modern form"
-        " (boortho/lexicons/archaic.tsv:139, boortho/lexicons/archaic.tsv:149)\n"
+        " (boortho/lexicons/archaic.tsv:135, boortho/lexicons/archaic.tsv:145)\n"
     )
 
 

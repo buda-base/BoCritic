@@ -16,16 +16,16 @@
   "locations": 3165,
   "by_tag": {
     "rule/correct_particle": 6,
-    "rule/preferred_spelling": 5,
+    "rule/preferred_spelling": 6,
     "rule/punctuation_or_spacing_only": 2539,
     "rule/sanskrit_most_votes": 10,
-    "weighed/clear_winner": 297,
+    "weighed/clear_winner": 296,
     "weighed/equal_scores": 48,
     "weighed/low_confidence": 252,
     "weighed/support_disputed": 8
   },
   "by_class": {
-    "case_marker/allomorph": 98,
+    "case_marker/allomorph": 97,
     "case_marker/change": 102,
     "compound": 1,
     "deletion": 8,
@@ -40,7 +40,7 @@
     "sanskrit": 16,
     "tsheg_merge_split": 45,
     "unfolded_1to1": 134,
-    "variant_spelling": 5,
+    "variant_spelling": 6,
     "verb_form": 62,
     "verb_transitivity": 2,
     "visual_ocr_confusion": 28,
