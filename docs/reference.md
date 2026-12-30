@@ -114,6 +114,7 @@ class Scorer(Protocol):
 | `sigla` | The witnesses' sigla. |
 | `base` | The base witness's column (always `0`). |
 | `families` | The witness families found for this run, each a tuple of sigla. |
+| `metre_breaks` | The lines of verse in `text` that are not as long as the lines around them: `MetreBreak(start, end, length, off)`, where `length` is the number of syllables the line should have and `off` how many it lacks (below 0: has too many). |
 | `stamp` | A `VersionStamp`: the `bocritic` and `boortho` versions (with their Git commits when installed from Git), the `taxonomy` version, the `models` used and the `policy`. When it changes, a caller can offer a re-run. |
 | `render()` | The critical text with `[n]` note markers, then the apparatus. Punctuation and formatting differences (`rule/punctuation_or_spacing_only`) are left out. |
 | `to_dict()`, `to_json(**kwargs)` | The edition as plain data. Derived values (`review`, `difference_class`, `abstained`) are written out too. |
@@ -130,6 +131,7 @@ class Scorer(Protocol):
 | `weighing` | For a weighed location: its `confidence` (0–100), the `combination` used, the `weighers`, and `homophones`: whether the weights for homophones were used. |
 | `rules_used` | For a rule resolution: `RuleUse(rule, reference, source, target)`, where `reference` is the BoOrtho entry (`boortho/lexicons/archaic.tsv:6`) or particle rule it went by. |
 | `rules_tried` | For a weighed location: `RuleTried(rule, reason, references)` for each rule that applied but could not choose, and why. |
+| `metre` | In verse, how many syllables the line should have, judging by the lines around it; `None` elsewhere. |
 | `review` | Whether a reviewer should look at this location first. |
 | `difference_class` | The most substantive class among the readings. |
 
@@ -141,6 +143,7 @@ class Scorer(Protocol):
 | `sigla` | The witnesses that have it. |
 | `classes` | Its difference classes against the base reading, least substantive first (`()` for the base reading). |
 | `chosen` | Whether it is the proposal. |
+| `metre_off` | In verse, how many syllables the line lacks with this reading (below 0: how many it has too many), 0 when it has its length; `None` elsewhere. |
 | `support` | Its share of the votes, 0–100: one vote per witness family, split among the family's members. |
 | `score` | For a weighed location, a `ReadingScore`: `support`, `supporters`, `families`, each weigher's `WeigherScore(weigher, score, raw)` (`score` is `None` when the weigher abstained), `combined`, and `endorsements` (the readings ByT5 corrects into this one, when asked for; shown, not counted). |
 | `difference_class` | Its most substantive class. |
@@ -154,6 +157,7 @@ class Scorer(Protocol):
 | `rule/modern_spelling` | The modern form over an archaic one (BoOrtho). | |
 | `rule/preferred_spelling` | BoOrtho's target among variant spellings. | |
 | `rule/correct_particle` | The only particle BoOrtho's particle rules accept in context. | |
+| `rule/fits_the_metre` | In a line of verse, the form of a particle (པའི or པ་ཡི) that gives the line its length ([ADR 0014](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0014-the-metre-chooses-between-two-forms-of-a-particle.md)). | |
 | `rule/sanskrit_most_votes` | Among transliterations of the same Sanskrit, the reading with the most family votes. | |
 | `weighed/clear_winner` | A clear lead in support (unless it is left out) and at least 60% confidence (`min_confidence`). | |
 | `weighed/support_disputed` | The highest combined score, but another reading has at least as much support or at least as many witnesses. | yes |
@@ -223,3 +227,4 @@ print(seconds)
 - [0011](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0011-check-the-witnesses-before-collating.md) Check the witnesses before collating
 - [0012](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0012-one-classifier-with-the-callers-scripts-and-lists.md) One classifier, with the caller's scripts and lists
 - [0013](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0013-kenlm-ranks-homophones.md) KenLM ranks readings that sound the same
+- [0014](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0014-the-metre-chooses-between-two-forms-of-a-particle.md) The metre chooses between two forms of a particle

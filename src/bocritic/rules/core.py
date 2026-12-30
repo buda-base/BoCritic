@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from ..families import Families
 from ..lexicons import Lexicons
+from ..metre import LineMetre
 from ..reader import VariantLocation
 from ..result import ResolutionTag, RuleTried, RuleUse
 
@@ -21,7 +22,8 @@ class Situation:
 
     ``classes`` are each reading's classes against the base witness's reading; ``left`` and
     ``right`` the base witness's segment before and after the location (a reading is judged in
-    place there); ``lexicons`` BoOrtho's matches on the readings so placed.
+    place there); ``lexicons`` BoOrtho's matches on the readings so placed; ``metre`` what the line
+    of verse the location is in should be, None in prose.
     """
 
     location: VariantLocation
@@ -30,6 +32,7 @@ class Situation:
     left: str
     right: str
     lexicons: Lexicons
+    metre: LineMetre | None = None
 
     @property
     def texts(self) -> list[str]:

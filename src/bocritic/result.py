@@ -20,6 +20,7 @@ class ResolutionTag(str, Enum):
     RULE_MODERN_SPELLING = "rule/modern_spelling"
     RULE_PREFERRED_SPELLING = "rule/preferred_spelling"
     RULE_CORRECT_PARTICLE = "rule/correct_particle"
+    RULE_FITS_THE_METRE = "rule/fits_the_metre"
     RULE_SANSKRIT_MOST_VOTES = "rule/sanskrit_most_votes"
     RULE_PUNCTUATION_OR_SPACING_ONLY = "rule/punctuation_or_spacing_only"
     WEIGHED_CLEAR_WINNER = "weighed/clear_winner"
@@ -112,7 +113,7 @@ class RuleUse:
     """What a rule that settled a location went by.
 
     ``rule`` is the rule (``abbreviation``, ``archaic``, ``variant_spelling``, ``particle``,
-    ``sanskrit_majority``); ``reference`` the BoOrtho entry (``boortho/lexicons/archaic.tsv:6``) or
+    ``metre``, ``sanskrit_majority``); ``reference`` the BoOrtho entry (``boortho/lexicons/archaic.tsv:6``) or
     particle rule (``genitive``) it used; ``source`` the form it set aside and ``target`` the form
     it chose.
     """
@@ -139,6 +140,8 @@ class NoteReading:
 
     ``support`` is the reading's share of the votes (0-100), one per witness family, split among
     its members; a weighed location's ``score`` gives it again with the other weights.
+    ``metre_off`` is how many syllables the line of verse lacks with this reading (below 0: how
+    many it has too many), 0 when it has its length; None in prose.
     """
 
     text: str
@@ -147,6 +150,7 @@ class NoteReading:
     chosen: bool
     score: ReadingScore | None = None
     support: float | None = None
+    metre_off: int | None = None
 
     @property
     def difference_class(self) -> str | None:
@@ -159,7 +163,8 @@ class Note:
     """The record of one variant location.
 
     ``rules_used`` says what a rule that settled it went by (rule tags); ``rules_tried`` which
-    rules applied but could not choose, and why (weighed tags).
+    rules applied but could not choose, and why (weighed tags). ``metre`` is how many syllables the
+    line it is in should have, None in prose.
     """
 
     rows: tuple[int, ...]
@@ -170,6 +175,7 @@ class Note:
     weighing: Weighing | None = None
     rules_used: tuple[RuleUse, ...] = ()
     rules_tried: tuple[RuleTried, ...] = ()
+    metre: int | None = None
 
     @property
     def review(self) -> bool:
@@ -179,6 +185,17 @@ class Note:
     def difference_class(self) -> str | None:
         """The location's class: the most substantive of its readings' classes."""
         return most_substantive(c for r in self.readings if (c := r.difference_class))
+
+
+@dataclass(frozen=True)
+class MetreBreak:
+    """A line of the critical text (``text[start:end]``) that isn't as long as the lines around it:
+    it should have ``length`` syllables, and lacks ``off`` (below 0: has as many too many)."""
+
+    start: int
+    end: int
+    length: int
+    off: int
 
 
 @dataclass(frozen=True)
@@ -203,6 +220,7 @@ class CriticalEdition:
     families: tuple[tuple[str, ...], ...]  # the run's witness families, by sigla
     text: str
     notes: tuple[Note, ...]
+    metre_breaks: tuple[MetreBreak, ...] = ()
 
     def render(self) -> str:
         """The critical text with numbered note markers, then the notes."""

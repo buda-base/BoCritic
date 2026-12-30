@@ -25,7 +25,8 @@ The rules are tried in order. The first that can choose settles the location:
 1. **Typography**: a punctuation or formatting difference keeps the base witness's text. The typographic conventions are applied to the whole edition afterwards.
 2. **Orthography**: the written-out form over an abbreviation, the modern form over an archaic one, and BoOrtho's target among variant spellings. This happens only when BoOrtho maps every other reading onto the chosen one, and it overrides support (ADR 0006).
 3. **Particle**: the only reading whose particles BoOrtho's particle rules accept in context.
-4. **Sanskrit majority**: among transliterations of the same Sanskrit, the reading with the most family votes. Sanskrit follows the tradition, not Tibetan spelling.
+4. **Metre**: in a line of verse, the form of a particle (པའི or པ་ཡི) that gives the line its length.
+5. **Sanskrit majority**: among transliterations of the same Sanskrit, the reading with the most family votes. Sanskrit follows the tradition, not Tibetan spelling.
 
 A rule only ever chooses a reading some witness has (ADR 0004). When the preferred form is not among the readings, or a reading differs for another reason too, the rule records why it could not choose. The location then goes to weighing, and the reason appears in its note.
 

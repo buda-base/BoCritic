@@ -43,12 +43,13 @@ What BoCritic makes of them, from the golden summaries (`summary.json`):
 | Variant locations | 661 | 312 | 3,165 |
 | Witness families | 4 | 3 | 3 |
 | `rule/punctuation_or_spacing_only` | 357 | 223 | 2,539 |
-| `rule/preferred_spelling` | | | 5 |
+| `rule/preferred_spelling` | 2 | | 6 |
 | `rule/correct_particle` | 1 | | 6 |
+| `rule/fits_the_metre` | 1 | | 1 |
 | `rule/sanskrit_most_votes` | 21 | 1 | 10 |
-| `weighed/clear_winner` | 180 | 24 | 297 |
+| `weighed/clear_winner` | 178 | 24 | 295 |
 | `weighed/support_disputed` (review) | 18 | 20 | 8 |
-| `weighed/low_confidence` (review) | 61 | 35 | 252 |
+| `weighed/low_confidence` (review) | 60 | 35 | 252 |
 | `weighed/equal_scores` (review) | 23 | 9 | 48 |
 
 Most variant locations are punctuation and formatting. Of the rest, a reviewer is pointed first to the tied and low-confidence weighings.
