@@ -11,12 +11,13 @@ from __future__ import annotations
 
 from ..result import RuleTried
 from .core import Resolved, Rule, Situation
+from .metre import metre
 from .orthography import orthography
 from .particle import particle
 from .sanskrit import sanskrit_majority
 from .typography import typography
 
-RULES: tuple[Rule, ...] = (typography, orthography, particle, sanskrit_majority)
+RULES: tuple[Rule, ...] = (typography, orthography, particle, metre, sanskrit_majority)
 
 
 def resolve(situation: Situation, rules: tuple[Rule, ...] = RULES) -> Resolved | tuple[RuleTried, ...]:

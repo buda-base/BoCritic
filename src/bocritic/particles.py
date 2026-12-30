@@ -55,12 +55,12 @@ def particle_stems(s: str) -> set[str]:
             stem = s[: -len(suffix)]
             if is_valid_syllable(stem + "འ"):  # དགའ + ར is written དགར
                 stems.add(stem + "འ")
-            if _open(stem):
+            if has_no_suffix(stem):
                 stems.add(stem)
     return stems
 
 
-def _open(stem: str) -> bool:
+def has_no_suffix(stem: str) -> bool:
     """Whether a syllable has no suffix: it ends with a vowel sign or a subjoined letter, or it is
     a single letter."""
     last = stem[-1]
@@ -98,4 +98,4 @@ def fits(before: str, particle: str) -> bool | None:
 def _last_letter(syllable: str) -> str:
     """The letter a particle after ``syllable`` agrees with: its suffix, "" after a vowel or འ."""
     letters = [c for c in syllable if "ཀ" <= c <= "ཬ"]
-    return "" if not letters or _open(syllable) or letters[-1] == "འ" else letters[-1]
+    return "" if not letters or has_no_suffix(syllable) or letters[-1] == "འ" else letters[-1]

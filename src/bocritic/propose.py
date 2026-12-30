@@ -11,6 +11,7 @@ from .collation import Collation
 from .edition import apply_proposals
 from .families import Families, group_families
 from .kenlm_scorer import KenlmWeigher
+from .metre import LineMetre, Verse, metre_breaks
 from .policy import Policy
 from .reader import VariantLocation
 from .result import (
@@ -54,18 +55,20 @@ def propose_edition(collation: Collation, models: Models | None = None, policy: 
     with stage("reading"):
         segments = Segments(texts[0])
         around = [segments.context(*location.base_span) for location in locations]
+        verse = Verse(texts[0])
+        metres = [verse.at(location) for location in locations]
     with stage("classification"):
         differences, lexicons = classify_all(place(collation, NO_LISTS))
         classes = [[d.classes for d in ds] for ds in differences]
     with stage("families"):
         families = group_families(locations, classes, len(sigla))
     situations = [
-        Situation(location, cs, families, left, right, lexicons)
-        for location, cs, (left, right) in zip(locations, classes, around)
+        Situation(location, cs, families, left, right, lexicons, line)
+        for location, cs, (left, right), line in zip(locations, classes, around, metres)
     ]
     settled = _settle(situations, segments, families, sigla, weighers, policy)
     with stage("edition"):
-        return _edition(texts, sigla, scorers, locations, classes, families, settled, policy)
+        return _edition(texts, sigla, scorers, locations, classes, families, settled, metres, policy)
 
 
 def _edition(
@@ -76,6 +79,7 @@ def _edition(
     classes: list[list[tuple[str, ...]]],
     families: Families,
     settled: list[_Settled],
+    metres: Sequence[LineMetre | None],
     policy: Policy,
 ) -> CriticalEdition:
     """The critical text with each location's proposal in place, its notes and version stamp."""
@@ -94,6 +98,7 @@ def _edition(
                     chosen=i == result.chosen,
                     score=result.scores[i] if result.scores else None,
                     support=families.support(r.witnesses),
+                    metre_off=line.off[i] if line else None,
                 )
                 for i, (r, reading_classes) in enumerate(zip(location.readings, location_classes))
             ),
@@ -101,8 +106,11 @@ def _edition(
             weighing=result.weighing,
             rules_used=result.used,
             rules_tried=result.tried,
+            metre=line.length if line else None,
         )
-        for location, location_classes, result, (start, end) in zip(locations, classes, settled, spans)
+        for location, location_classes, result, line, (start, end) in zip(
+            locations, classes, settled, metres, spans
+        )
     )
     stamp = VersionStamp(
         bocritic=package_version("bocritic"),
@@ -118,6 +126,7 @@ def _edition(
         families=tuple(tuple(sigla[w] for w in f) for f in families.members),
         text=text,
         notes=notes,
+        metre_breaks=metre_breaks(text),
     )
 
 

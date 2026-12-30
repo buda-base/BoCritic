@@ -16,10 +16,11 @@
   "locations": 3165,
   "by_tag": {
     "rule/correct_particle": 6,
+    "rule/fits_the_metre": 1,
     "rule/preferred_spelling": 6,
     "rule/punctuation_or_spacing_only": 2539,
     "rule/sanskrit_most_votes": 10,
-    "weighed/clear_winner": 296,
+    "weighed/clear_winner": 295,
     "weighed/equal_scores": 48,
     "weighed/low_confidence": 252,
     "weighed/support_disputed": 8

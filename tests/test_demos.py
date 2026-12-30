@@ -25,6 +25,7 @@ CLOSED_TAGS = {
         "rule/modern_spelling",
         "rule/preferred_spelling",
         "rule/correct_particle",
+        "rule/fits_the_metre",
         "rule/sanskrit_most_votes",
         "rule/punctuation_or_spacing_only",
         "weighed/clear_winner",
