@@ -12,7 +12,7 @@ description = "Proposes a critical edition of a Tibetan text from a Pydurma coll
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "boortho @ git+https://github.com/buda-base/BoOrtho.git@55ed224dde455b0040fc223f275d826fe0dcb61c",
+    "boortho @ git+https://github.com/buda-base/BoOrtho.git@7c32f117e77f0caeaeb8219b29d73726c634bcc9",
     "botok",
     "bophono @ git+https://github.com/buda-base/bophono.git@2d4f55ee8f1e217b0fbabda3e12d842658c89698",
 ]
